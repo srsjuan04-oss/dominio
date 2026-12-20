@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dominio · Retención del VSL</title>
+<style>
+  :root{--navy:#0F1B2D;--gold:#C9A24B;--ink:#1d2433;--muted:#6b7385;--line:#e6e8ee;--bg:#f6f7fa;--green:#2e9e5b;--red:#c8463d}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:19px;margin:0;font-weight:700}
+  header h1 span{color:var(--gold)}
+  header .sp{flex:1}
+  select,button,input{font:inherit;border-radius:8px;border:1px solid #c9cdd8;padding:7px 12px;background:#fff;color:var(--ink)}
+  button{cursor:pointer;background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:600}
+  button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+  main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+  .kpi small{color:var(--muted)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card p.sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+  svg text{font-family:inherit}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+  td.n,th.n{text-align:right}
+  .bar{height:8px;background:#eef0f4;border-radius:4px;overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%;background:var(--gold)}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef0f4}
+  .tag.ok{background:#e3f4ea;color:var(--green)}
+  .drops li{margin:4px 0}
+  #login{max-width:420px;margin:80px auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px}
+  #login h2{margin-top:0}
+  #login input{width:100%;margin:10px 0 14px}
+  .err{color:var(--red)}
+  .empty{color:var(--muted);padding:30px;text-align:center}
+  .tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;padding:6px 10px;border-radius:6px;font-size:13px;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dominio · <span>Retención del VSL</span></h1>
+  <div class="sp"></div>
+  <label style="color:#cfd5e2;font-size:13px">Período
+    <select id="dias">
+      <option value="1">Últimas 24 h</option>
+      <option value="7" selected>Últimos 7 días</option>
+      <option value="30">Últimos 30 días</option>
+    </select>
+  </label>
+  <button id="refresh">Actualizar</button>
+  <button id="salir" class="ghost">Cambiar clave</button>
+</header>
+
+<div id="login" hidden>
+  <h2>Entrar al panel</h2>
+  <p>Pega la clave privada del panel (está en <code>dominio/Analitica/.clave_panel</code>). Se guarda solo en este navegador.</p>
+  <input id="clave" type="password" placeholder="vsl-…" autocomplete="off">
+  <button id="entrar">Entrar</button>
+  <p class="err" id="loginErr"></p>
+</div>
+
+<main id="app" hidden>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>Curva de retención</h2>
+    <p class="sub">De las personas que activaron el sonido, qué porcentaje sigue viendo en cada momento del video.</p>
+    <div style="position:relative"><svg id="curva" width="100%" height="320"></svg><div class="tip" id="tip"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Dónde se va más gente</h2>
+    <p class="sub">Los 5 tramos de 30 segundos con la mayor caída. Ahí conviene revisar o recortar el guion.</p>
+    <ol class="drops" id="drops"></ol>
+  </div>
+
+  <div class="card" style="border-left:4px solid var(--gold)">
+    <h2>📌 Pendiente: marcar los links de los anuncios</h2>
+    <p class="sub">Hazlo cuando el producto ya tenga ventas y quieras comparar anuncios. Mientras estés en pruebas, no hace falta: la retención general funciona igual.</p>
+    <ol style="margin:0 0 14px;padding-left:20px">
+      <li>En Meta, en cada anuncio, cambia el link del sitio web por el que genera esta herramienta.</li>
+      <li><b>Campaña</b>: un nombre para el grupo (ej.: <code>dominio_frio</code>, <code>dominio_remarketing</code>).</li>
+      <li><b>Anuncio</b>: el nombre del anuncio (ej.: <code>anuncio9</code>, <code>anuncio6</code>). Sin espacios ni tildes.</li>
+      <li>Después de unos días, mira la tabla «Por anuncio / campaña»: el que tenga más gente llegando a la mitad y más clics en comprar es el ganador.</li>
+    </ol>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input id="uCamp" placeholder="Campaña (ej. dominio_frio)" style="flex:1;min-width:180px">
+      <input id="uAd" placeholder="Anuncio (ej. anuncio9)" style="flex:1;min-width:160px">
+      <button id="uCopy">Copiar link</button>
+    </div>
+    <p style="margin:10px 0 0;font-size:13.5px;word-break:break-all"><code id="uOut">https://www.dominioapp.dev/1?utm_source=meta&amp;utm_campaign=…&amp;utm_content=…</code></p>
+  </div>
+
+  <div class="card">
+    <h2>Por anuncio / campaña</h2>
+    <p class="sub">Según los parámetros utm del enlace del anuncio (utm_campaign y utm_content).</p>
+    <table id="camp"></table>
+  </div>
+
+  <div class="card">
+    <h2>Cada visita</h2>
+    <p class="sub">Una fila por persona (anónima). Las más recientes primero.</p>
+    <table id="visitas"></table>
+  </div>
+</main>
+
+<script>
+const SB = 'https://jlpcmdaxbycdilsiejqo.supabase.co/rest/v1/rpc/vsl_panel';
+const SBK = 'sb_publishable_sV4LPKHhqVUKbvj6BpKNrw_ITLbxSZ2';
+const $ = s => document.querySelector(s);
+const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const pct = x => (x*100).toFixed(0) + ' %';
+let clave = localStorage.getItem('dominio_panel_clave') || '';
+
+async function cargar(){
+  const dias = +$('#dias').value;
+  const desde = new Date(Date.now() - dias*864e5).toISOString();
+  const r = await fetch(SB, {method:'POST', headers:{'Content-Type':'application/json', apikey:SBK},
+    body: JSON.stringify({p_clave: clave, p_desde: desde})});
+  if(!r.ok){ throw new Error((await r.json()).message || 'error'); }
+  return r.json();
+}
+
+function mostrarLogin(msg){ $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = msg || ''; }
+
+async function refrescar(){
+  if(!clave) return mostrarLogin();
+  let rows;
+  try { rows = await cargar(); }
+  catch(e){ localStorage.removeItem('dominio_panel_clave'); clave=''; return mostrarLogin(e.message === 'clave incorrecta' ? 'Clave incorrecta.' : 'No se pudo cargar: ' + e.message); }
+  $('#login').hidden = true; $('#app').hidden = false;
+  pintar(rows.filter(r => r.video === 'vsl_dominio'));
+}
+
+function pintar(rows){
+  const vistos = rows.filter(r => r.sonido);
+  const dur = Math.max(...rows.map(r => r.duracion), 0) || 599;
+  const n = vistos.length;
+  const llega = f => n ? vistos.filter(r => r.visto_seg >= dur*f).length / n : 0;
+  const prom = n ? vistos.reduce((a,r) => a + Math.min(r.visto_seg, dur), 0) / n : 0;
+  const clics = rows.filter(r => r.clic_compra).length;
+  $('#kpis').innerHTML = [
+    ['Vieron con sonido', n, 'personas'],
+    ['Tiempo promedio', fmt(prom), 'de ' + fmt(dur)],
+    ['Llegan al 25 %', pct(llega(.25)), fmt(dur*.25)],
+    ['Llegan a la mitad', pct(llega(.5)), fmt(dur*.5)],
+    ['Llegan al final', pct(llega(.97)), 'video completo'],
+    ['Tocaron «Comprar»', clics, n ? pct(clics/n) + ' de los que vieron' : '—'],
+  ].map(([t,v,s]) => `<div class="kpi"><small>${t}</small><b>${v}</b><small>${s}</small></div>`).join('');
+
+  // curva
+  const svg = $('#curva'); svg.innerHTML = '';
+  if(!n){ svg.outerHTML; svg.innerHTML = ''; $('#drops').innerHTML = '<li class="empty">Todavía no hay visitas con sonido en este período.</li>'; }
+  const W = svg.clientWidth || 1000, H = 320, L = 46, R = 16, T = 14, B = 36;
+  const step = 5, pts = [];
+  for(let t = 0; t <= dur; t += step){ pts.push([t, n ? vistos.filter(r => r.visto_seg >= t).length / n : 0]); }
+  const x = t => L + (W-L-R) * t / dur, y = p => T + (H-T-B) * (1-p);
+  let g = '';
+  for(const p of [0,.25,.5,.75,1]){ g += `<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" stroke="#eceef3"/><text x="${L-8}" y="${y(p)+4}" font-size="12" fill="#6b7385" text-anchor="end">${p*100}%</text>`; }
+  for(let m = 0; m <= dur; m += 60){ g += `<text x="${x(m)}" y="${H-12}" font-size="12" fill="#6b7385" text-anchor="middle">${m/60} min</text>`; }
+  g += `<line x1="${x(dur/2)}" x2="${x(dur/2)}" y1="${T}" y2="${H-B}" stroke="#c9cdd8" stroke-dasharray="4 4"/><text x="${x(dur/2)+6}" y="${T+12}" font-size="12" fill="#6b7385">mitad</text>`;
+  if(n){
+    const d = pts.map((p,i) => (i?'L':'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join(' ');
+    g += `<path d="${d} L ${x(pts[pts.length-1][0])} ${y(0)} L ${x(0)} ${y(0)} Z" fill="rgba(201,162,75,.15)"/>`;
+    g += `<path d="${d}" fill="none" stroke="#C9A24B" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += `<circle id="dot" r="5" fill="#0F1B2D" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  }
+  svg.innerHTML = g;
+  svg.onmousemove = ev => {
+    if(!n) return;
+    const bx = svg.getBoundingClientRect(); const t = Math.max(0, Math.min(dur, (ev.clientX - bx.left - L) / (W-L-R) * dur));
+    const p = pts[Math.round(t/step)] || pts[pts.length-1];
+    const dot = $('#dot'); dot.style.display=''; dot.setAttribute('cx', x(p[0])); dot.setAttribute('cy', y(p[1]));
+    const tip = $('#tip'); tip.style.display='block'; tip.style.left = (x(p[0]) + 10) + 'px'; tip.style.top = (y(p[1]) - 34) + 'px';
+    tip.textContent = `${fmt(p[0])} · siguen viendo ${pct(p[1])} (${Math.round(p[1]*n)} de ${n})`;
+  };
+  svg.onmouseleave = () => { $('#tip').style.display='none'; const d=$('#dot'); if(d) d.style.display='none'; };
+
+  // caídas
+  if(n){
+    const tramos = [];
+    for(let t = 0; t + 30 <= dur; t += 30){
+      const a = vistos.filter(r => r.visto_seg >= t).length, b = vistos.filter(r => r.visto_seg >= t+30).length;
+      tramos.push({t, perdidos: a-b, a});
+    }
+    tramos.sort((p,q) => q.perdidos - p.perdidos);
+    $('#drops').innerHTML = tramos.slice(0,5).filter(z => z.perdidos > 0)
+      .map(z => `<li><b>${fmt(z.t)} – ${fmt(z.t+30)}</b>: se fueron ${z.perdidos} personas (${pct(z.perdidos/n)} del total)</li>`).join('')
+      || '<li>Sin caídas todavía.</li>';
+  }
+
+  // por campaña
+  const grupos = {};
+  for(const r of rows){
+    const k = (r.utm_campaign || '(sin campaña)') + (r.utm_content ? ' · ' + r.utm_content : '');
+    (grupos[k] = grupos[k] || []).push(r);
+  }
+  const filas = Object.entries(grupos).map(([k, rs]) => {
+    const vs = rs.filter(r => r.sonido), m = vs.length;
+    return {k, visitas: rs.length, m, prom: m ? vs.reduce((a,r)=>a+Math.min(r.visto_seg,dur),0)/m : 0,
+            mitad: m ? vs.filter(r => r.visto_seg >= dur/2).length/m : 0, clics: rs.filter(r=>r.clic_compra).length};
+  }).sort((a,b) => b.visitas - a.visitas);
+  $('#camp').innerHTML = '<tr><th>Campaña / anuncio</th><th class="n">Vieron con sonido</th><th class="n">Promedio</th><th class="n">Llegan a la mitad</th><th class="n">Clic en comprar</th></tr>' +
+    (filas.map(f => `<tr><td>${esc(f.k)}</td><td class="n">${f.m}</td><td class="n">${fmt(f.prom)}</td><td class="n">${pct(f.mitad)}</td><td class="n">${f.clics}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Sin datos.</td></tr>');
+
+  // visitas
+  $('#visitas').innerHTML = '<tr><th>Fecha</th><th>Vio</th><th></th><th>Equipo</th><th>Campaña</th><th>Compra</th></tr>' +
+    (rows.slice(0, 300).map(r => {
+      const f = Math.min(1, r.visto_seg / dur);
+      return `<tr><td>${new Date(r.creado).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}</td>
+        <td class="n">${r.sonido ? fmt(r.visto_seg) : '<span class="tag">sin sonido</span>'}</td>
+        <td><div class="bar"><i style="width:${(f*100).toFixed(1)}%"></i></div></td>
+        <td>${r.movil ? 'Celular' : 'Computador'}</td>
+        <td>${esc(r.utm_campaign || r.utm_source || '—')}</td>
+        <td>${r.clic_compra ? '<span class="tag ok">Tocó comprar</span>' : ''}</td></tr>`;
+    }).join('') || '<tr><td colspan="6" class="empty">Todavía no hay visitas.</td></tr>');
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function limpiar(s){ return s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/g,'_'); }
+function linkUtm(){
+  const c = limpiar($('#uCamp').value) || '…', a = limpiar($('#uAd').value) || '…';
+  return `https://www.dominioapp.dev/1?utm_source=meta&utm_campaign=${c}&utm_content=${a}`;
+}
+$('#uCamp').oninput = $('#uAd').oninput = () => { $('#uOut').textContent = linkUtm(); };
+$('#uCopy').onclick = async () => {
+  const l = linkUtm(); if(l.includes('…')){ $('#uCopy').textContent = 'Llena los dos campos'; return; }
+  try { await navigator.clipboard.writeText(l); $('#uCopy').textContent = '¡Copiado!'; } catch(e){ $('#uCopy').textContent = 'Cópialo de abajo'; }
+  setTimeout(() => { $('#uCopy').textContent = 'Copiar link'; }, 1800);
+};
+
+$('#entrar').onclick = () => { clave = $('#clave').value.trim(); localStorage.setItem('dominio_panel_clave', clave); refrescar(); };
+$('#clave').addEventListener('keydown', e => { if(e.key === 'Enter') $('#entrar').click(); });
+$('#refresh').onclick = refrescar;
+$('#dias').onchange = refrescar;
+$('#salir').onclick = () => { localStorage.removeItem('dominio_panel_clave'); clave=''; mostrarLogin(); };
+window.addEventListener('resize', () => { if(!$('#app').hidden) refrescar(); });
+refrescar();
+</script>
+</body>
+</html>
