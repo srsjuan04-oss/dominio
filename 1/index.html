@@ -574,6 +574,24 @@ document.querySelectorAll('.pay-link').forEach(function(a){ if(window.PAY_URL &&
   /* evento del píxel */
   var started=false, watched=0, last=null, sent={}, marks=[10,20,30,40,50,60,70,80,90,100];
   function ev(n,x){ if(window.fbq) fbq('trackCustom',n,Object.assign({video:'vsl_dominio'},x||{})); }
+  /* retención propia (Supabase, anónima): cuánto ve cada visita */
+  var SB='https://jlpcmdaxbycdilsiejqo.supabase.co/rest/v1/rpc/vsl_registrar', SBK='sb_publishable_sV4LPKHhqVUKbvj6BpKNrw_ITLbxSZ2';
+  var vid=null; try{ vid=sessionStorage.getItem('dominio_vsl_id'); }catch(e){}
+  if(!vid){ vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return (c^Math.random()*16>>c/4).toString(16);}); try{ sessionStorage.setItem('dominio_vsl_id',vid); }catch(e){} }
+  var qs=new URLSearchParams(location.search), clic=false, lastSent=-1;
+  function enviar(force){
+    if(!live && !clic) return;
+    var w=Math.floor(watched); if(!force && w===lastSent) return; lastSent=w;
+    var body=JSON.stringify({p_id:vid,p_video:'vsl_dominio',p_duracion:Math.floor(v.duration||0),p_visto:w,p_pos:Math.floor(v.currentTime||0),
+      p_sonido:live,p_clic:clic,p_source:qs.get('utm_source'),p_medium:qs.get('utm_medium'),p_campaign:qs.get('utm_campaign'),
+      p_content:qs.get('utm_content'),p_movil:/Mobi|Android|iPhone/i.test(navigator.userAgent)});
+    try{ fetch(SB,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SBK},body:body}).catch(function(){}); }catch(e){}
+  }
+  setInterval(function(){ if(live && !v.paused) enviar(false); },5000);
+  v.addEventListener('pause',function(){ enviar(false); });
+  window.addEventListener('pagehide',function(){ enviar(true); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) enviar(true); });
+  document.querySelectorAll('.pay-link').forEach(function(a){ a.addEventListener('click',function(){ clic=true; enviar(true); }); });
   /* barra: avanza más rápido al principio para que el video se sienta corto */
   function fake(p){ return p<=0?0:Math.min(1, 1-Math.pow(1-p,2.2)); }
   v.addEventListener('timeupdate',function(){
@@ -595,6 +613,7 @@ document.querySelectorAll('.pay-link').forEach(function(a){ if(window.PAY_URL &&
     v.muted=false; v.loop=false; v.currentTime=from||0; last=v.currentTime;
     var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
     if(!started){ started=true; ev('VSL_Play'); }
+    setTimeout(function(){ enviar(true); },1500);
   }
   /* vista previa en silencio y en bucle hasta que la persona toca */
   v.loop=true;
