@@ -17,7 +17,7 @@
   button{cursor:pointer;background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:600}
   button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
   main{max-width:1180px;margin:0 auto;padding:24px 20px 60px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .kpi b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
   .kpi small{color:var(--muted)}
@@ -146,7 +146,8 @@ function pintar(rows){
   const prom = n ? vistos.reduce((a,r) => a + Math.min(r.visto_seg, dur), 0) / n : 0;
   const clics = rows.filter(r => r.clic_compra).length;
   $('#kpis').innerHTML = [
-    ['Vieron con sonido', n, 'personas'],
+    ['Visitaron la página', rows.length, 'visitas'],
+    ['Vieron con sonido', n, rows.length ? pct(n/rows.length) + ' de las visitas' : 'personas'],
     ['Tiempo promedio', fmt(prom), 'de ' + fmt(dur)],
     ['Llegan al 25 %', pct(llega(.25)), fmt(dur*.25)],
     ['Llegan a la mitad', pct(llega(.5)), fmt(dur*.5)],
@@ -206,8 +207,8 @@ function pintar(rows){
     return {k, visitas: rs.length, m, prom: m ? vs.reduce((a,r)=>a+Math.min(r.visto_seg,dur),0)/m : 0,
             mitad: m ? vs.filter(r => r.visto_seg >= dur/2).length/m : 0, clics: rs.filter(r=>r.clic_compra).length};
   }).sort((a,b) => b.visitas - a.visitas);
-  $('#camp').innerHTML = '<tr><th>Campaña / anuncio</th><th class="n">Vieron con sonido</th><th class="n">Promedio</th><th class="n">Llegan a la mitad</th><th class="n">Clic en comprar</th></tr>' +
-    (filas.map(f => `<tr><td>${esc(f.k)}</td><td class="n">${f.m}</td><td class="n">${fmt(f.prom)}</td><td class="n">${pct(f.mitad)}</td><td class="n">${f.clics}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Sin datos.</td></tr>');
+  $('#camp').innerHTML = '<tr><th>Campaña / anuncio</th><th class="n">Visitas</th><th class="n">Vieron con sonido</th><th class="n">Promedio</th><th class="n">Llegan a la mitad</th><th class="n">Clic en comprar</th></tr>' +
+    (filas.map(f => `<tr><td>${esc(f.k)}</td><td class="n">${f.visitas}</td><td class="n">${f.m}</td><td class="n">${fmt(f.prom)}</td><td class="n">${pct(f.mitad)}</td><td class="n">${f.clics}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sin datos.</td></tr>');
 
   // visitas
   $('#visitas').innerHTML = '<tr><th>Fecha</th><th>Vio</th><th></th><th>Equipo</th><th>Campaña</th><th>Compra</th></tr>' +

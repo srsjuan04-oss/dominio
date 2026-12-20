@@ -14,10 +14,18 @@ fbq('init','1397588541706267');fbq('track','PageView');
 <title>Dominio · Recupera el control</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Dominio: entrena los 3 músculos del control en 15 minutos al día desde tu celular.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/1/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/1/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/1/img/vsl-poster.webp" as="image" fetchpriority="high">
 <style>
+@font-face{font-family:'Poppins';font-style:italic;font-weight:400;font-display:swap;src:url(/1/fonts/poppins-400i.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:600;font-display:swap;src:url(/1/fonts/poppins-600i.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(/1/fonts/poppins-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(/1/fonts/poppins-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/1/fonts/poppins-600.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(/1/fonts/poppins-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url(/1/fonts/roboto-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url(/1/fonts/roboto-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --navy:#0F1B2D; --navy2:#1B2B44; --navy3:#0A1320;
   --gold:#C9A24B; --gold-l:#E8C877; --gold-d:#8A6A1F;
@@ -28,7 +36,7 @@ fbq('init','1397588541706267');fbq('track','PageView');
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Poppins,Arial,sans-serif;color:var(--text);background:#fff;font-size:19px;line-height:1.6;padding-bottom:90px}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .col{max-width:870px;margin:0 auto}
 .wide{max-width:1160px;margin:0 auto}
@@ -241,7 +249,7 @@ footer p{margin:0 0 10px}
     <div class="cream col big">No necesitas ir al médico, ni contarle a nadie, ni tener pareja para empezar, ni saber de anatomía. <b>Solo 15 minutos al día y tu decisión.</b></div>
     <p class="center big" style="margin-top:34px">🎥 <b>Mira este video antes de continuar</b>: descubre por qué los hombres que entrenan estos 3 músculos dejan de pedir perdón al final.</p>
     <div class="video wide vsl" id="vslbox">
-      <video id="vsl" src="/1/vsl-dominio.mp4" poster="/1/img/vsl-poster.jpg" muted autoplay playsinline preload="auto"></video>
+      <video id="vsl" src="/1/vsl-dominio.mp4" poster="/1/img/vsl-poster.webp" muted autoplay playsinline preload="auto"></video>
       <button type="button" class="vsl-sound" id="vslSound" aria-label="Activar el sonido del video">
         <span class="vs-top">Tu video ya empezó</span>
         <span class="vs-ico">🔇</span>
@@ -299,12 +307,12 @@ footer p{margin:0 0 10px}
   <div class="wrap wide">
     <h2 class="sec-title">✨ Por qué Dominio funciona <span class="k">donde todo lo demás falló</span></h2>
     <div class="grid2" style="margin-top:34px">
-      <div class="reason"><img src="/1/img/r1.jpg" alt="Diagrama dorado de los músculos del suelo pélvico"><h3>1. Entrena el músculo, no la mente</h3><p>Pensar en otra cosa solo te desconecta. El final lo controla un músculo, y Dominio entrena ese músculo.</p></div>
-      <div class="reason"><img src="/1/img/r2.jpg" alt="Un spray gris frente a una pesa dorada"><h3>2. No te adormece: te da control</h3><p>Un spray apaga la sensación, y a veces también la de ella. Dominio te deja sentirlo todo y decidir cuándo.</p></div>
-      <div class="reason"><img src="/1/img/r5.jpg" alt="Tres anillos dorados entrelazados"><h3>3. Son 3 músculos, no 1</h3><p>El del tiempo, el de la firmeza y la base que los sostiene. Si apretabas «a lo loco», entrenabas uno solo. Por eso no sentiste nada.</p></div>
-      <div class="reason"><img src="/1/img/r4.jpg" alt="Escalera de escalones dorados"><h3>4. Un plan, no una rutina al azar</h3><p>Ir al gimnasio sin plan no da resultados. Dominio te dice qué apretar, cuánto tiempo y cuándo soltar, cada día.</p></div>
-      <div class="reason"><img src="/1/img/r3.jpg" alt="Hombre relajado en el sofá mirando su celular"><h3>5. 100 % privado</h3><p>Desde tu celular, en cualquier lugar. No se ve desde afuera. Ni tu pareja tiene que saberlo.</p></div>
-      <div class="reason"><img src="/1/img/r6.jpg" alt="Escudo dorado"><h3>6. Es tuyo para siempre</h3><p>Un músculo entrenado no se compra cada mes como un spray. Y con el plan de mantenimiento, no vuelves atrás.</p></div>
+      <div class="reason"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r1.webp" alt="Diagrama dorado de los músculos del suelo pélvico"><h3>1. Entrena el músculo, no la mente</h3><p>Pensar en otra cosa solo te desconecta. El final lo controla un músculo, y Dominio entrena ese músculo.</p></div>
+      <div class="reason"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r2.webp" alt="Un spray gris frente a una pesa dorada"><h3>2. No te adormece: te da control</h3><p>Un spray apaga la sensación, y a veces también la de ella. Dominio te deja sentirlo todo y decidir cuándo.</p></div>
+      <div class="reason"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r5.webp" alt="Tres anillos dorados entrelazados"><h3>3. Son 3 músculos, no 1</h3><p>El del tiempo, el de la firmeza y la base que los sostiene. Si apretabas «a lo loco», entrenabas uno solo. Por eso no sentiste nada.</p></div>
+      <div class="reason"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r4.webp" alt="Escalera de escalones dorados"><h3>4. Un plan, no una rutina al azar</h3><p>Ir al gimnasio sin plan no da resultados. Dominio te dice qué apretar, cuánto tiempo y cuándo soltar, cada día.</p></div>
+      <div class="reason"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r3.webp" alt="Hombre relajado en el sofá mirando su celular"><h3>5. 100 % privado</h3><p>Desde tu celular, en cualquier lugar. No se ve desde afuera. Ni tu pareja tiene que saberlo.</p></div>
+      <div class="reason"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r6.webp" alt="Escudo dorado"><h3>6. Es tuyo para siempre</h3><p>Un músculo entrenado no se compra cada mes como un spray. Y con el plan de mantenimiento, no vuelves atrás.</p></div>
     </div>
   </div>
 </section>
@@ -329,7 +337,7 @@ footer p{margin:0 0 10px}
 <section style="background:var(--cream2)">
   <div class="wrap col">
     <h2 class="sec-title">🔥 Convierte el miedo de cada noche <span class="k">en seguridad</span></h2>
-    <img class="pic" src="/1/img/r_couple.jpg" alt="Pareja feliz desayunando en la cocina">
+    <img class="pic" loading="lazy" decoding="async" width="900" height="900" src="/1/img/r_couple.webp" alt="Pareja feliz desayunando en la cocina">
     <p class="big">Imagina un viernes cualquiera. Ella te escribe «¿vienes esta noche?» y, por primera vez en mucho tiempo, <b>no se te aprieta el estómago.</b> Sientes ganas.</p>
     <p class="big">Esa noche, en el momento en que antes todo se acababa, sientes que viene… aprietas… y <b>lo detienes.</b> Sigues. Eres tú el que decide.</p>
     <p class="big">Al final no hay «perdón». Hay risas, un abrazo y ella diciendo «wow». Y al otro día, el mensaje que antes no llegaba: <b>«¿Cuándo nos vemos otra vez?»</b></p>
@@ -356,7 +364,7 @@ footer p{margin:0 0 10px}
 <section id="oferta" style="background:var(--gray)">
   <div class="wrap">
     <div class="offer">
-      <img class="bundle" src="/1/img/m_bundle.jpg" alt="La app Dominio y sus bonos">
+      <img class="bundle" loading="lazy" decoding="async" width="900" height="900" src="/1/img/m_bundle.webp" alt="La app Dominio y sus bonos">
       <h3>📦 TODO LO QUE LLEVAS HOY:</h3>
       <ul>
         <li>✅ <b>App Dominio</b>: ejercicios para cada día, para los 3 músculos del control <s>97 USD</s></li>
@@ -412,7 +420,7 @@ footer p{margin:0 0 10px}
 <section style="background:var(--cream2)">
   <div class="wrap col">
     <h2 class="sec-title">🎓 ¿Qué vas a hacer <span class="k">dentro de Dominio?</span></h2>
-    <img src="/1/img/m_app.jpg" alt="La app Dominio en un celular" style="max-width:360px;margin:10px auto 20px;border-radius:10px">
+    <img loading="lazy" decoding="async" width="900" height="900" src="/1/img/m_app.webp" alt="La app Dominio en un celular" style="max-width:360px;margin:10px auto 20px;border-radius:10px">
     <p class="center">Ejercicios para cada día · 15 minutos por sesión · A tu ritmo, desde el celular</p>
     <details class="mod" open><summary>ETAPA 1 · Despertar: encuentra tus músculos</summary><div class="body"><ul style="padding:0"><li>Aprende a identificar el músculo correcto el primer día</li><li>Tus primeras sesiones guiadas, cortas y fáciles</li><li>Por qué apretar «a lo loco» no sirve</li></ul></div></details>
     <details class="mod"><summary>ETAPA 2 · Fuerza: el músculo del tiempo</summary><div class="body"><ul style="padding:0"><li>Contracciones guiadas con tiempos exactos</li><li>Cuándo apretar, cuánto sostener y cuándo soltar</li><li>Recordatorios diarios para no fallar</li></ul></div></details>
@@ -427,7 +435,7 @@ footer p{margin:0 0 10px}
   <div class="wrap col">
     <h2 class="sec-title">👤 ¿Quién creó Dominio?</h2>
     <div class="founder" style="margin-top:26px">
-      <div class="ph"><img src="/1/img/r_founder.jpg" alt="Juan Giraldo de espaldas mirando la ciudad"></div>
+      <div class="ph"><img loading="lazy" decoding="async" width="900" height="900" src="/1/img/r_founder.webp" alt="Juan Giraldo de espaldas mirando la ciudad"></div>
       <div>
         <p><b>Soy Juan Giraldo.</b> No soy médico. Soy un hombre que durante años terminó antes de lo que quería.</p>
         <p>Sé lo que es acabar y ver que ella todavía está con ganas. Sentirse culpable. Inventar un «estoy cansado» para no tener relaciones. Y el miedo de que ella no quisiera volver a estar conmigo.</p>
@@ -580,7 +588,7 @@ document.querySelectorAll('.pay-link').forEach(function(a){ if(window.PAY_URL &&
   if(!vid){ vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return (c^Math.random()*16>>c/4).toString(16);}); try{ sessionStorage.setItem('dominio_vsl_id',vid); }catch(e){} }
   var qs=new URLSearchParams(location.search), clic=false, lastSent=-1;
   function enviar(force){
-    if(!live && !clic) return;
+    if(!live && !clic && !force) return;
     var w=Math.floor(watched); if(!force && w===lastSent) return; lastSent=w;
     var body=JSON.stringify({p_id:vid,p_video:'vsl_dominio',p_duracion:Math.floor(v.duration||0),p_visto:w,p_pos:Math.floor(v.currentTime||0),
       p_sonido:live,p_clic:clic,p_source:qs.get('utm_source'),p_medium:qs.get('utm_medium'),p_campaign:qs.get('utm_campaign'),
@@ -588,6 +596,8 @@ document.querySelectorAll('.pay-link').forEach(function(a){ if(window.PAY_URL &&
     try{ fetch(SB,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':SBK},body:body}).catch(function(){}); }catch(e){}
   }
   setInterval(function(){ if(live && !v.paused) enviar(false); },5000);
+  /* visita a la página (aunque no active el sonido); se ignoran robots */
+  if(!/bot|crawl|spider|lighthouse|headless|facebookexternalhit/i.test(navigator.userAgent)) setTimeout(function(){ enviar(true); },1200);
   v.addEventListener('pause',function(){ enviar(false); });
   window.addEventListener('pagehide',function(){ enviar(true); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden) enviar(true); });
