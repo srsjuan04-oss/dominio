@@ -597,7 +597,7 @@ document.querySelectorAll('.pay-link').forEach(function(a){ if(window.PAY_URL &&
   }
   setInterval(function(){ if(live && !v.paused) enviar(false); },5000);
   /* visita a la página (aunque no active el sonido); se ignoran robots */
-  if(!/bot|crawl|spider|lighthouse|headless|facebookexternalhit/i.test(navigator.userAgent)) setTimeout(function(){ enviar(true); },1200);
+  if(!navigator.webdriver && !/bot|crawl|spider|lighthouse|headless|facebookexternalhit|pagespeed/i.test(navigator.userAgent)) setTimeout(function(){ enviar(true); },1200);
   v.addEventListener('pause',function(){ enviar(false); });
   window.addEventListener('pagehide',function(){ enviar(true); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden) enviar(true); });
