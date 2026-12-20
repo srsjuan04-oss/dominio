@@ -98,6 +98,21 @@
   </div>
 
   <div class="card">
+    <h2>Compras</h2>
+    <p class="sub">Llegan solas desde Hotmart (webhook). Solo cuentan las aprobadas; los reembolsos y contracargos se descuentan.</p>
+    <div class="kpis" id="kpisCompras" style="margin-bottom:14px"></div>
+    <table id="comprasPais"></table>
+  </div>
+
+  <div class="card">
+    <h2>De dónde vienen las visitas</h2>
+    <p class="sub">País y ciudad aproximados según la conexión (la ciudad puede salir como la más cercana del proveedor de internet).</p>
+    <table id="paises"></table>
+    <p class="sub" style="margin:16px 0 8px">Ciudades con más visitas</p>
+    <table id="ciudades"></table>
+  </div>
+
+  <div class="card">
     <h2>Por anuncio / campaña</h2>
     <p class="sub">Según los parámetros utm del enlace del anuncio (utm_campaign y utm_content).</p>
     <table id="camp"></table>
@@ -118,13 +133,24 @@ const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ':' + String(s%6
 const pct = x => (x*100).toFixed(0) + ' %';
 let clave = localStorage.getItem('dominio_panel_clave') || '';
 
+const SBC = 'https://jlpcmdaxbycdilsiejqo.supabase.co/rest/v1/rpc/vsl_panel_compras';
+const nomPais = (() => { try { const dn = new Intl.DisplayNames(['es'], {type:'region'}); return c => c ? (dn.of(c) || c) : 'Desconocido'; } catch(e){ return c => c || 'Desconocido'; } })();
+const APROBADA = new Set(['PURCHASE_APPROVED','PURCHASE_COMPLETE']);
+async function cargarCompras(desde){
+  const r = await fetch(SBC, {method:'POST', headers:{'Content-Type':'application/json', apikey:SBK},
+    body: JSON.stringify({p_clave: clave, p_desde: desde})});
+  if(!r.ok) return [];
+  return r.json();
+}
 async function cargar(){
   const dias = +$('#dias').value;
   const desde = new Date(Date.now() - dias*864e5).toISOString();
   const r = await fetch(SB, {method:'POST', headers:{'Content-Type':'application/json', apikey:SBK},
     body: JSON.stringify({p_clave: clave, p_desde: desde})});
   if(!r.ok){ throw new Error((await r.json()).message || 'error'); }
-  return r.json();
+  const vistas = await r.json();
+  const compras = await cargarCompras(desde);
+  return {vistas, compras};
 }
 
 function mostrarLogin(msg){ $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent = msg || ''; }
@@ -135,7 +161,9 @@ async function refrescar(){
   try { rows = await cargar(); }
   catch(e){ localStorage.removeItem('dominio_panel_clave'); clave=''; return mostrarLogin(e.message === 'clave incorrecta' ? 'Clave incorrecta.' : 'No se pudo cargar: ' + e.message); }
   $('#login').hidden = true; $('#app').hidden = false;
-  pintar(rows.filter(r => r.video === 'vsl_dominio'));
+  const vs = rows.vistas.filter(r => r.video === 'vsl_dominio');
+  pintar(vs);
+  pintarGeo(vs, rows.compras);
 }
 
 function pintar(rows){
@@ -211,16 +239,51 @@ function pintar(rows){
     (filas.map(f => `<tr><td>${esc(f.k)}</td><td class="n">${f.visitas}</td><td class="n">${f.m}</td><td class="n">${fmt(f.prom)}</td><td class="n">${pct(f.mitad)}</td><td class="n">${f.clics}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sin datos.</td></tr>');
 
   // visitas
-  $('#visitas').innerHTML = '<tr><th>Fecha</th><th>Vio</th><th></th><th>Equipo</th><th>Campaña</th><th>Compra</th></tr>' +
+  $('#visitas').innerHTML = '<tr><th>Fecha</th><th>Vio</th><th></th><th>Lugar</th><th>Equipo</th><th>Campaña</th><th>Compra</th></tr>' +
     (rows.slice(0, 300).map(r => {
       const f = Math.min(1, r.visto_seg / dur);
       return `<tr><td>${new Date(r.creado).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})}</td>
         <td class="n">${r.sonido ? fmt(r.visto_seg) : '<span class="tag">sin sonido</span>'}</td>
         <td><div class="bar"><i style="width:${(f*100).toFixed(1)}%"></i></div></td>
+        <td>${esc([r.ciudad, r.pais ? nomPais(r.pais) : null].filter(Boolean).join(', ') || '—')}</td>
         <td>${r.movil ? 'Celular' : 'Computador'}</td>
         <td>${esc(r.utm_campaign || r.utm_source || '—')}</td>
         <td>${r.clic_compra ? '<span class="tag ok">Tocó comprar</span>' : ''}</td></tr>`;
-    }).join('') || '<tr><td colspan="6" class="empty">Todavía no hay visitas.</td></tr>');
+    }).join('') || '<tr><td colspan="7" class="empty">Todavía no hay visitas.</td></tr>');
+}
+function pintarGeo(rows, compras){
+  const ok = compras.filter(c => APROBADA.has(c.evento));
+  const ingresos = ok.reduce((a,c) => a + (Number(c.valor)||0), 0);
+  const moneda = (ok.find(c => c.moneda) || {}).moneda || '';
+  const porId = new Map(rows.map(r => [r.id, r]));
+  const conVisita = ok.map(c => porId.get(c.vsl_id)).filter(Boolean);
+  const promVio = conVisita.length ? conVisita.reduce((a,r) => a + r.visto_seg, 0) / conVisita.length : null;
+  $('#kpisCompras').innerHTML = [
+    ['Compras aprobadas', ok.length, compras.length - ok.length ? (compras.length - ok.length) + ' reembolsadas o canceladas' : 'en el período'],
+    ['Ingresos', ingresos ? ingresos.toLocaleString('es-CO',{maximumFractionDigits:2}) + ' ' + moneda : '0', 'según Hotmart'],
+    ['Conversión', rows.length ? (ok.length/rows.length*100).toFixed(1) + ' %' : '—', 'compras ÷ visitas'],
+    ['Vieron del VSL antes de comprar', promVio === null ? '—' : fmt(promVio), 'promedio de los compradores'],
+  ].map(([t,v,s]) => `<div class="kpi"><small>${t}</small><b>${v}</b><small>${s}</small></div>`).join('');
+  const cp = {};
+  for(const c of ok){ const k = c.pais || (c.pais_nombre ? c.pais_nombre : ''); (cp[k] = cp[k] || {n:0, v:0, nombre: c.pais ? nomPais(c.pais) : (c.pais_nombre || 'Desconocido')}); cp[k].n++; cp[k].v += Number(c.valor)||0; }
+  const filasC = Object.values(cp).sort((a,b) => b.n - a.n);
+  $('#comprasPais').innerHTML = '<tr><th>País del comprador</th><th class="n">Compras</th><th class="n">% de las compras</th><th></th><th class="n">Ingresos</th></tr>' +
+    (filasC.map(f => `<tr><td>${esc(f.nombre)}</td><td class="n">${f.n}</td><td class="n">${pct(f.n/ok.length)}</td><td><div class="bar"><i style="width:${(f.n/ok.length*100).toFixed(1)}%"></i></div></td><td class="n">${f.v.toLocaleString('es-CO',{maximumFractionDigits:2})} ${esc(moneda)}</td></tr>`).join('')
+     || '<tr><td colspan="5" class="empty">Todavía no hay compras. Aparecen aquí apenas Hotmart las apruebe.</td></tr>');
+  // visitas por país
+  const vp = {};
+  for(const r of rows){ const k = r.pais || ''; (vp[k] = vp[k] || {v:0, s:0, mitad:0, compras:0}); vp[k].v++; if(r.sonido) vp[k].s++; }
+  for(const c of ok){ const k = c.pais || ''; if(vp[k]) vp[k].compras++; else vp[k] = {v:0, s:0, compras:1}; }
+  const filasP = Object.entries(vp).sort((a,b) => b[1].v - a[1].v);
+  $('#paises').innerHTML = '<tr><th>País</th><th class="n">Visitas</th><th class="n">% de las visitas</th><th></th><th class="n">Activaron sonido</th><th class="n">Compras</th></tr>' +
+    (filasP.map(([k,f]) => `<tr><td>${esc(nomPais(k))}</td><td class="n">${f.v}</td><td class="n">${rows.length ? pct(f.v/rows.length) : '—'}</td><td><div class="bar"><i style="width:${rows.length ? (f.v/rows.length*100).toFixed(1) : 0}%"></i></div></td><td class="n">${f.v ? pct(f.s/f.v) : '—'}</td><td class="n">${f.compras}</td></tr>`).join('')
+     || '<tr><td colspan="6" class="empty">Sin visitas todavía.</td></tr>');
+  const vc = {};
+  for(const r of rows){ if(!r.ciudad) continue; const k = r.ciudad + '|' + (r.pais||''); vc[k] = (vc[k]||0) + 1; }
+  const filasCi = Object.entries(vc).sort((a,b) => b[1]-a[1]).slice(0,15);
+  $('#ciudades').innerHTML = '<tr><th>Ciudad</th><th>País</th><th class="n">Visitas</th></tr>' +
+    (filasCi.map(([k,n]) => { const [c,p] = k.split('|'); return `<tr><td>${esc(c)}</td><td>${esc(nomPais(p))}</td><td class="n">${n}</td></tr>`; }).join('')
+     || '<tr><td colspan="3" class="empty">Sin datos de ciudad todavía.</td></tr>');
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
