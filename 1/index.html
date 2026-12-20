@@ -535,5 +535,24 @@ footer p{margin:0 0 10px}
 <script>
 document.querySelectorAll('.pay-link').forEach(function(a){ if(window.PAY_URL && window.PAY_URL !== '#oferta'){ a.href = window.PAY_URL; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function(){ if(window.fbq) fbq('track','InitiateCheckout',{value:47,currency:'USD'}); }); } });
 </script>
+<script>
+/* Eventos del VSL para el píxel de Meta: play y avance real (10 % a 100 %) */
+(function(){
+  var v=document.getElementById('vsl'); if(!v) return;
+  var started=false, watched=0, last=null, sent={};
+  var marks=[10,20,30,40,50,60,70,80,90,100];
+  function ev(name,extra){ if(window.fbq) fbq('trackCustom',name,Object.assign({video:'vsl_dominio'},extra||{})); }
+  v.addEventListener('play',function(){ if(!started){ started=true; ev('VSL_Play'); } last=v.currentTime; });
+  v.addEventListener('timeupdate',function(){
+    if(!v.duration||v.paused) return;
+    var t=v.currentTime;
+    if(last!==null){ var d=t-last; if(d>0&&d<2) watched+=d; } /* solo cuenta lo que se ve, no los saltos */
+    last=t;
+    var pct=Math.max(watched, 0)/v.duration*100;
+    marks.forEach(function(m){ if(!sent[m] && (pct>=m || (m===100 && pct>=97))){ sent[m]=true; ev('VSL_'+m,{percent:m,seconds:Math.round(watched)}); } });
+  });
+  v.addEventListener('seeking',function(){ last=v.currentTime; });
+})();
+</script>
 </body>
 </html>
